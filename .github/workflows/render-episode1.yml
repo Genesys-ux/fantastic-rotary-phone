@@ -8,9 +8,9 @@ on:
         required: false
         default: '16'
       concurrency:
-        description: 'Remotion browser tabs per runner (2 recommended for 7GB RAM)'
+        description: 'Remotion browser tabs per runner (1 recommended for SwiftShader WebGL)'
         required: false
-        default: '2'
+        default: '1'
       scale:
         description: 'Output scale multiplier (1 = 1080x1920 full HD)'
         required: false
@@ -136,7 +136,7 @@ jobs:
         env:
           CHUNK_INDEX: ${{ matrix.chunk }}
           CRF: ${{ inputs.crf || '16' }}
-          CONCURRENCY: ${{ inputs.concurrency || '2' }}
+          CONCURRENCY: ${{ inputs.concurrency || '1' }}
           SCALE: ${{ inputs.scale || '1' }}
         run: |
           set -euo pipefail
@@ -163,7 +163,7 @@ jobs:
             --scale="${SCALE}" \
             --gl=swangle \
             --concurrency="${CONCURRENCY}" \
-            --timeout=180000 \
+            --timeout=300000 \
             --overwrite
 
           # Verify exact frame count of rendered chunk

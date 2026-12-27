@@ -117,21 +117,27 @@ export function useGLBModel(filename: string): THREE.Group | null {
       setModel(cached.clone(true));
       return;
     }
-    const handle = delayRender(`Loading GLB ${filename}`, {
-      timeoutInMilliseconds: 60000,
-    });
+    const handle = delayRender(`Loading GLB ${filename}`);
     let alive = true;
+    let settled = false;
+    const done = () => {
+      if (!settled) {
+        settled = true;
+        continueRender(handle);
+      }
+    };
     loadGLBCached(filename)
       .then((scene) => {
         if (alive) setModel(scene.clone(true));
-        continueRender(handle);
+        done();
       })
       .catch((err) => {
         console.error(`Failed loading GLB ${filename}:`, err);
-        continueRender(handle);
+        done();
       });
     return () => {
       alive = false;
+      done();
     };
   }, [filename]);
 
@@ -164,20 +170,26 @@ export function usePBRMaps(prefix: string, repX = 2, repY = 2): PBRMaps {
       setMaps({ map: m0, normalMap: n0, roughnessMap: r0 });
       return;
     }
-    const handle = delayRender(`Loading PBR ${prefix}`, {
-      timeoutInMilliseconds: 60000,
-    });
+    const handle = delayRender(`Loading PBR ${prefix}`);
     let alive = true;
+    let settled = false;
+    const done = () => {
+      if (!settled) {
+        settled = true;
+        continueRender(handle);
+      }
+    };
     Promise.all([
       loadTexCached(`${prefix}_diff_1k.jpg`, true, repX, repY).catch(() => undefined),
       loadTexCached(`${prefix}_nor_gl_1k.jpg`, false, repX, repY).catch(() => undefined),
       loadTexCached(`${prefix}_rough_1k.jpg`, false, repX, repY).catch(() => undefined),
     ]).then(([map, normalMap, roughnessMap]) => {
       if (alive) setMaps({ map, normalMap, roughnessMap });
-      continueRender(handle);
+      done();
     });
     return () => {
       alive = false;
+      done();
     };
   }, [prefix, repX, repY, diffKey, norKey, roughKey]);
 
